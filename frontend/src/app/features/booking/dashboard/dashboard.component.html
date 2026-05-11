@@ -1,0 +1,48 @@
+<div class="dashboard-page container animate-fade-in-up">
+  <div class="dashboard-header">
+    <h1>My Bookings</h1>
+    <p>Manage your upcoming trips and travel history.</p>
+  </div>
+
+  <div class="bookings-grid" *ngIf="bookings.length > 0">
+    <div class="modern-card booking-card" *ngFor="let booking of bookings">
+      <div class="booking-header">
+        <div class="route" *ngIf="booking.flight; let flight">
+          <span class="city">{{flight.route?.originAirport?.city}}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+          <span class="city">{{flight.route?.destinationAirport?.city}}</span>
+        </div>
+        <span class="status-badge" [ngClass]="booking.status.toLowerCase()">{{booking.status}}</span>
+      </div>
+      
+      <div class="booking-details">
+        <div class="detail" *ngIf="booking.flight; let flight">
+          <label>PNR / Flight</label>
+          <span><strong>{{booking.pnrNumber}}</strong> / {{flight.flightNumber}} ({{flight.airline?.airlineName}})</span>
+        </div>
+        <div class="detail">
+          <label>Passengers</label>
+          <span>{{booking.numberOfPassengers}}</span>
+        </div>
+        <div class="detail">
+          <label>Total Amount</label>
+          <span class="price">{{booking.totalAmount | currency:'INR':'symbol':'1.0-0'}}</span>
+        </div>
+        <div class="detail">
+          <label>Payment Status</label>
+          <span style="color: #166534; font-weight: bold; background-color: #DCFCE7; padding: 4px 8px; border-radius: 4px; display: inline-block; width: max-content; font-size: 0.8rem;">
+            ✓ {{booking.paymentStatus}}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="bookings.length === 0">
+    <p>You don't have any bookings yet.</p>
+    <button class="btn btn-primary" routerLink="/">Explore Flights</button>
+  </div>
+</div>

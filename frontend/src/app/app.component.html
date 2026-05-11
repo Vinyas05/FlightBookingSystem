@@ -1,0 +1,11 @@
+<nav class="navbar" *ngIf="!isLandingPage()">
+  <a routerLink="/" class="logo">Traavellio.</a>
+  <div class="navbar-links">
+    <a routerLink="/home">Flights</a>
+    <a routerLink="/dashboard" *ngIf="isLoggedIn()">My Bookings</a>
+    <a routerLink="/login" class="btn nav-btn" *ngIf="!isLoggedIn()">Sign In</a>
+    <button class="btn nav-btn" *ngIf="isLoggedIn()" (click)="logout()">Logout</button>
+  </div>
+</nav>
+
+<router-outlet></router-outlet>

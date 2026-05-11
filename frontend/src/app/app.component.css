@@ -1,0 +1,65 @@
+.hero-section {
+  padding-top: 120px; /* Account for fixed navbar */
+  min-height: 70vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+}
+
+.hero-content {
+  width: 100%;
+  max-width: 900px;
+  padding: 0 24px;
+}
+
+.hero-content h1 {
+  font-size: 4rem;
+  color: var(--text-main);
+  margin-bottom: 16px;
+  line-height: 1.1;
+}
+
+.subtitle {
+  font-size: 1.25rem;
+  color: var(--text-muted);
+  margin-bottom: 48px;
+}
+
+.search-card {
+  padding: 32px;
+  margin-top: 24px;
+}
+
+.search-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 16px;
+  align-items: end;
+}
+
+.search-form .form-group {
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.search-btn {
+  height: 52px; /* Matches input height roughly */
+  padding: 0 32px;
+}
+
+@media (max-width: 768px) {
+  .hero-content h1 {
+    font-size: 2.5rem;
+  }
+  
+  .search-form {
+    grid-template-columns: 1fr;
+  }
+  
+  .search-btn {
+    width: 100%;
+    margin-top: 16px;
+  }
+}

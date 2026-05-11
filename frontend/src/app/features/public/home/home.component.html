@@ -1,0 +1,227 @@
+<main class="hero-section animate-fade-in-up">
+  <div class="hero-content">
+    <h1>Where to next?</h1>
+    <p class="subtitle">Find the best flight deals to thousands of destinations worldwide.</p>
+    
+    <div class="modern-card search-card">
+      <form class="search-form" (submit)="searchFlights($event)">
+        <div class="form-group">
+          <label>Origin</label>
+          <select class="form-control" [(ngModel)]="origin" name="origin">
+            <option value="">Select Origin</option>
+            <option *ngFor="let airport of airports" [value]="airport.city">
+              {{airport.city}} ({{airport.airportCode}})
+            </option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Destination</label>
+          <select class="form-control" [(ngModel)]="destination" name="destination">
+            <option value="">Select Destination</option>
+            <option *ngFor="let airport of airports" [value]="airport.city">
+              {{airport.city}} ({{airport.airportCode}})
+            </option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary search-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          Search Flights
+        </button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<div class="results-container container animate-fade-in-up" *ngIf="flights.length > 0">
+  <h2 class="section-title">Available Flights</h2>
+  <div class="flight-grid">
+    <div class="modern-card flight-card" *ngFor="let flight of flights">
+      <div class="flight-header">
+        <span class="airline">{{flight.airline?.airlineName}}</span>
+        <span class="flight-number">{{flight.flightNumber}}</span>
+      </div>
+      <div class="flight-path">
+        <div class="point">
+          <div class="city">{{flight.route?.originAirport?.city}}</div>
+          <div class="date">{{flight.departureTime | date:'EEE, dd MMM'}}</div>
+          <div class="time">{{flight.departureTime | date:'shortTime'}}</div>
+        </div>
+        <div class="path-line">
+          <div class="duration">{{flight.route?.estimatedDuration}}</div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M17 7l5 5-5 5"></path>
+          </svg>
+        </div>
+        <div class="point">
+          <div class="city">{{flight.route?.destinationAirport?.city}}</div>
+          <div class="date">{{flight.arrivalTime | date:'EEE, dd MMM'}}</div>
+          <div class="time">{{flight.arrivalTime | date:'shortTime'}}</div>
+        </div>
+      </div>
+      <div class="flight-footer">
+        <div class="availability" [class.low]="flight.availableSeats < 10">
+          <span class="count">{{flight.availableSeats}}</span>
+          <span class="label">Seats Left</span>
+        </div>
+        <div class="price">
+          <span class="currency">₹</span>
+          <span class="amount">{{flight.basePrice}}</span>
+        </div>
+        <button class="btn btn-primary" (click)="bookFlight(flight)">Book Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="no-results" *ngIf="searched && flights.length === 0">
+  <p>No flights found for your criteria. Please try different cities.</p>
+</div>
+
+<!-- Passenger Count Modal -->
+<div class="overlay animate-fade-in" *ngIf="showPassengerCount">
+  <div class="modern-card modal-content animate-zoom-in">
+    <div class="modal-header">
+      <h2>Number of Passengers</h2>
+      <button class="btn-close" (click)="showPassengerCount = false">×</button>
+    </div>
+    <div class="passenger-selector">
+      <p>How many seats would you like to book for this flight?</p>
+      <div class="counter-control">
+        <button class="btn-counter" (click)="passengerCount = (passengerCount > 1 ? passengerCount - 1 : 1)">-</button>
+        <span class="count-display">{{passengerCount}}</span>
+        <button class="btn-counter" (click)="passengerCount = (passengerCount < 5 ? passengerCount + 1 : 5)">+</button>
+      </div>
+      <p class="limit-note">Maximum 5 seats per booking</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" (click)="continueToClass()">Continue to Class Selection</button>
+    </div>
+  </div>
+</div>
+
+<!-- Class Selection Modal -->
+<div class="overlay animate-fade-in" *ngIf="showClassSelection">
+  <div class="modern-card modal-content class-modal animate-zoom-in">
+    <div class="modal-header">
+      <h2>Select Travel Class</h2>
+      <button class="btn-close" (click)="showClassSelection = false">×</button>
+    </div>
+    <div class="class-selector">
+      <div 
+        *ngFor="let cls of seatClasses" 
+        class="class-card" 
+        [class.selected]="selectedClass?.id === cls.id"
+        (click)="selectedClass = cls"
+      >
+        <div class="class-icon">
+          <svg *ngIf="cls.className === 'VIP'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+          <svg *ngIf="cls.className === 'First Class'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"></path></svg>
+          <svg *ngIf="cls.className === 'Second Class'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg>
+        </div>
+        <div class="class-info">
+          <h3>{{cls.className}}</h3>
+          <p>{{cls.description}}</p>
+          <div class="multiplier-tag">{{cls.priceMultiplier}}x Price</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="booking-summary" *ngIf="selectedClass">
+      <div class="summary-row">
+        <span>Passengers:</span>
+        <span>{{passengerCount}}</span>
+      </div>
+      <div class="summary-row">
+        <span>Base Price:</span>
+        <span>{{selectedFlight?.basePrice | currency:'INR':'symbol':'1.0-0'}}</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total Amount:</span>
+        <span>{{totalPrice | currency:'INR':'symbol':'1.0-0'}}</span>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-primary" [disabled]="!selectedClass || booking" (click)="continueToPassengerDetails()">
+        <span *ngIf="!booking">Continue to Passenger Details</span>
+        <span *ngIf="booking">Checking Availability...</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Passenger Details Modal -->
+<div class="overlay animate-fade-in" *ngIf="showPassengerDetails">
+  <div class="modern-card modal-content class-modal animate-zoom-in" style="max-width: 600px;">
+    <div class="modal-header">
+      <h2>Passenger Details</h2>
+      <button class="btn-close" (click)="showPassengerDetails = false">×</button>
+    </div>
+    
+    <div class="passenger-details-form">
+      <p style="margin-bottom: 20px; color: var(--text-muted);">Please enter details for all {{passengerCount}} passenger(s). Names must match government ID.</p>
+      
+      <div *ngFor="let p of passengers; let i = index" class="passenger-card modern-card" style="margin-bottom: 24px; padding: 20px; background: rgba(255,255,255,0.02); box-shadow: none; border: 1px solid var(--border-color);">
+        <h3 style="margin-bottom: 16px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          Passenger {{i + 1}}
+        </h3>
+        <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>Full Name <span style="color: #ef4444;">*</span></label>
+            <input type="text" class="form-control" [(ngModel)]="p.fullName" placeholder="As per Govt ID">
+          </div>
+          <div class="form-group">
+            <label>Age <span style="color: #ef4444;">*</span></label>
+            <input type="number" class="form-control" [(ngModel)]="p.age" placeholder="e.g. 25">
+          </div>
+          <div class="form-group">
+            <label>Gender <span style="color: #ef4444;">*</span></label>
+            <select class="form-control" [(ngModel)]="p.gender">
+              <option value="M">Male</option>
+              <option value="F">Female</option>
+              <option value="O">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Govt ID / Passport (Optional)</label>
+            <input type="text" class="form-control" [(ngModel)]="p.passportNumber" placeholder="ID Number">
+          </div>
+          <div class="form-group">
+            <label>Meal Preference</label>
+            <select class="form-control" [(ngModel)]="p.mealPreference">
+              <option value="None">None (Standard)</option>
+              <option value="Vegetarian">Vegetarian</option>
+              <option value="Non-Vegetarian">Non-Vegetarian</option>
+              <option value="Vegan">Vegan</option>
+              <option value="Jain">Jain Meal</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="booking-summary" style="margin-top: 24px; padding-top: 20px; border-top: 1px dashed var(--border-color);">
+      <div class="summary-row">
+        <span>Travel Class:</span>
+        <span>{{selectedClass?.className}}</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total Secure Payment:</span>
+        <span>{{totalPrice | currency:'INR':'symbol':'1.0-0'}}</span>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" style="margin-right: 12px; background: transparent; border: 1px solid var(--border-color); color: var(--text-color);" (click)="showPassengerDetails = false; showClassSelection = true;">Back</button>
+      <button class="btn btn-primary" [disabled]="booking || !isPassengerDetailsValid()" (click)="confirmBooking()">
+        <span *ngIf="!booking">Confirm & Pay Securely</span>
+        <span *ngIf="booking">Processing Payment...</span>
+      </button>
+    </div>
+  </div>
+</div>

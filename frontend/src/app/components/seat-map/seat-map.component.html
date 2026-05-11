@@ -1,0 +1,62 @@
+<div class="seat-selection-overlay animate-fade-in">
+  <div class="seat-selection-modal modern-card animate-zoom-in">
+    <div class="modal-header">
+      <h2>Select Your Seat</h2>
+      <button class="btn-close" (click)="closed.emit()">×</button>
+    </div>
+
+    <div class="seat-legend">
+      <div class="legend-item"><span class="box available"></span> Available</div>
+      <div class="legend-item"><span class="box selected"></span> Selected</div>
+      <div class="legend-item"><span class="box occupied"></span> Occupied</div>
+      <div class="legend-item"><span class="box first-class"></span> First Class</div>
+    </div>
+
+    <div class="aircraft-cabin">
+      <div class="cabin-nose"></div>
+      <div class="seats-grid" *ngIf="!loading; else loader">
+        <ng-container *ngFor="let seat of seats; let i = index">
+          <!-- Add aisle spacer after the 3rd seat in each row -->
+          <div class="aisle" *ngIf="i > 0 && i % 6 === 0"></div>
+          
+          <div 
+            class="seat" 
+            [ngClass]="{
+              'occupied': !seat.isAvailable,
+              'selected': isSelected(seat),
+              'first-class': seat.seatClass?.className === 'First',
+              'business': seat.seatClass?.className === 'Business'
+            }"
+            (click)="selectSeat(seat)"
+          >
+            <span class="seat-label">{{seat.seatNumber}}</span>
+          </div>
+        </ng-container>
+      </div>
+      <ng-template #loader>
+        <div class="loader-container">
+          <div class="spinner"></div>
+          <span>Loading cabin layout...</span>
+        </div>
+      </ng-template>
+    </div>
+
+    <div class="modal-footer">
+      <div class="selection-info">
+        <label>Seats Selected ({{selectedSeats.length}}/{{passengerCount}})</label>
+        <h3>
+          <span *ngFor="let s of selectedSeats; let last = last">{{s.seatNumber}}{{!last ? ', ' : ''}}</span>
+          <span *ngIf="selectedSeats.length === 0">Please select seats</span>
+        </h3>
+        <p class="multiplier" *ngIf="selectedSeats.length > 0">Total Class Multiplier: {{totalAmount | number:'1.1-1'}}x</p>
+      </div>
+      <button 
+        class="btn btn-primary" 
+        [disabled]="selectedSeats.length !== passengerCount"
+        (click)="confirmSelection()"
+      >
+        Confirm {{passengerCount}} Reservation{{passengerCount > 1 ? 's' : ''}}
+      </button>
+    </div>
+  </div>
+</div>
